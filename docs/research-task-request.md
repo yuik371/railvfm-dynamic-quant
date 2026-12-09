@@ -92,21 +92,21 @@ In the Gyeongbuk region, the maximum rail temperature is projected to rise from 
 [Research & Development Environment]
 1. Development Enviroment<br/>
 1.1 Software and Framework 
-  - Primary Development Language: Python 3.11+
-  - Deep Learning Framework: PyTorch
-  - Computer Vision: OpenCV, Torchvision, Timm
-  - Vision Foundation Models: Swin Transformer, DINO-family self-supervised visual encoders
-  - Model Deployment: ONNX Runtime, PyTorch CPU Runtime
-  - Model Optimization: PyTorch Quantization, ONNX PTQ, QAT
-  - Edge Computing: ARM64, ARM NEON, OpenMP, multiprocessing
-  - Distributed Communication: TCP/IP, Ethernet, MQTT, gRPC
-  - Data Streaming: RTSP, OpenCV VideoCapture
-  - Experiment Tracking: Weights & Biases or MLflow
-  - Version Control: Git and GitHub
-  - Containerization: Docker (ARM64 and x86_64 compatible images)
-  - Operating Systems:
-    - Ubuntu ARM64 for Raspberry Pi nodes.
-    - Windows10 for the NVIDIA RTX 3090 workstation.<br/>
+    - Primary Development Language: Python 3.11+
+    - Deep Learning Framework: PyTorch
+    - Computer Vision: OpenCV, Torchvision, Timm
+    - Vision Foundation Models: Swin Transformer, DINO-family self-supervised visual encoders
+    - Model Deployment: ONNX Runtime, PyTorch CPU Runtime
+    - Model Optimization: PyTorch Quantization, ONNX PTQ, QAT
+    - Edge Computing: ARM64, ARM NEON, OpenMP, multiprocessing
+    - Distributed Communication: TCP/IP, Ethernet, MQTT, gRPC
+    - Data Streaming: RTSP, OpenCV VideoCapture
+    - Experiment Tracking: Weights & Biases or MLflow
+    - Version Control: Git and GitHub
+    - Containerization: Docker (ARM64 and x86_64 compatible images)
+    - Operating Systems:
+      - Ubuntu ARM64 for Raspberry Pi nodes.
+      - Windows10 for the NVIDIA RTX 3090 workstation.<br/>
 
 1.2 Platform-Specific Execution Environments.
   The software environment must be separated according to hardware architecture.<br/>
