@@ -428,6 +428,113 @@ Core Research Contributions:
 
 ---
 
+[Core Requirements - Focus Topics]
+
+The research must be organized around three primary technical contributions and one auxiliary research extension. All proposed methods must be evaluated in terms of mathematical validity, algorithmic feasibility, hardware compatibility, and railway safety requirements.
+
+1. Spatiotemporal Safety-Aware Quantization Sensitivity Modeling
+
+Objective: Establish a unified quantization sensitivity model that incorporates railway geometry, optical degradation, and spatiotemporal uncertainty.
+
+- Develop a mathematical framework that integrates Hessian-based quantization sensitivity, feature distribution characteristics, and environmental degradation.
+- Investigate the impact of heavy rain, heavy snow, motion blur, illumination transitions, and tunnel environments on the quantization sensitivity of Swin Transformer.
+- Construct geometry-aware safety corridors using railway track boundaries, vanishing-point estimation, track curvature, turnouts, and tunnel entrances/exits.
+- Distinguish between spatial risk (location-dependent safety importance) and temporal uncertainty (frame-to-frame feature instability).
+- Develop a unified safety-aware sensitivity metric that determines the relative importance of each computational region and network stage.
+- Formulate a constrained quantization error budget ($\varepsilon$) and investigate the conditions under which detection performance degradation can be bounded.
+- Analyze the limitations of second-order Hessian approximations in the presence of outliers, distribution shifts, and extreme environmental conditions.
+
+Expected Contribution:
+A mathematically interpretable Spatiotemporal Safety-Aware Quantization Sensitivity Model that provides the foundation for dynamic precision allocation.
+
+2. Tail-Risk-Aware Dynamic Mixed-Precision Quantization
+
+Objective: Develop an adaptive precision allocation algorithm that prioritizes worst-case railway safety performance rather than average detection accuracy alone.
+
+- Investigate Conditional Value-at-Risk (CVaR) as an optimization objective for controlling detection degradation under adverse environmental conditions.
+- Define the lower-tail performance distribution using frame-level hazardous-object recall and explicitly establish the relationship between the selected tail fraction and the CVaR objective.
+- Design a dynamic bit-allocation algorithm that incorporates:
+  1. Spatial safety importance.
+  2. Temporal uncertainty.
+  3. Hessian-based quantization sensitivity.
+  4. Feature distribution outliers and excess kurtosis.
+  5. Hardware execution costs.
+- Evaluate precision levels of 2, 4, 8, and 16 bits, while treating 1-bit quantization as an exploratory configuration subject to numerical stability and hardware feasibility.
+- Prioritize high precision for safety-critical railway regions and sensitive network stages, while allocating lower precision to less informative regions.
+- Formulate a constrained optimization problem that jointly considers quantization error, CVaR-based detection degradation, memory consumption, and inference latency.
+- Investigate whether the proposed safety budget can provide a provable upper bound under explicitly stated assumptions. If a formal guarantee is not achievable, establish an empirical safety constraint with statistical confidence intervals instead.
+- Compare static layer-wise mixed precision, input-adaptive precision allocation, and the proposed safety-aware dynamic quantization method.
+
+Expected Contribution:
+A Tail-Risk-Aware Dynamic Mixed-Precision Quantization algorithm that explicitly balances average accuracy, worst-case detection reliability, and computational efficiency.
+
+3. Hardware-Aware Block-Level Scheduling and Spatiotemporal Differential Quantization
+
+Objective: Develop a hardware-compatible inference architecture that reduces actual execution latency by exploiting spatial and temporal redundancy.
+
+3.1. Hardware-Aware Block-Cyclic Scheduling
+
+- Analyze the relationship between bit-width allocation, memory alignment, memory bandwidth, cache locality, kernel launch overhead, and precision switching costs.
+- Design block/window-level precision scheduling aligned with Swin Transformer's W-MSA, SW-MSA, Patch Merging, and hierarchical feature stages.
+- Investigate block-cyclic scheduling strategies that reuse compatible precision configurations across consecutive frames.
+- Minimize frequent kernel switching through precision grouping, kernel fusion, and execution scheduling.
+- Develop CUDA/Triton implementations where supported by the target hardware.
+- Evaluate actual latency, throughput, memory consumption, and energy consumption where measurement facilities are available.
+- Distinguish between theoretical bit-operation reductions and actual hardware acceleration.
+
+3.2. Temporal Differential Quantization
+
+- Investigate feature-level temporal redundancy between consecutive video frames.
+- Develop a differential quantization mechanism that updates significant latent feature changes instead of unnecessarily recomputing unchanged representations.
+- Introduce adaptive keyframe refreshing when environmental transitions, uncertainty increases, or accumulated quantization errors exceed predefined thresholds.
+- Develop cumulative error monitoring and refresh policies to prevent error propagation across consecutive frames.
+- Analyze the trade-off between computational savings, temporal consistency, and hazardous-object detection reliability.
+- Establish fallback mechanisms that trigger full-precision or higher-precision recomputation when uncertainty exceeds the defined safety threshold.
+
+3.3. Integrated Inference Architecture
+
+- Integrate safety-aware sensitivity estimation, dynamic precision allocation, block-level scheduling, and temporal differential updates into a unified inference pipeline.
+- Define the interfaces between the precision scheduler, feature extraction modules, quantization kernels, and detection head.
+- Ensure that dynamic precision decisions do not introduce unacceptable synchronization, memory transfer, or kernel reconfiguration overhead.
+- Compare the proposed architecture against FP16, uniform INT8/INT4, and static mixed-precision baselines.
+
+Expected Contribution:
+A hardware-aware spatiotemporal inference architecture that reduces measured execution latency while maintaining safety-critical detection performance.
+
+4. Auxiliary Research Extension: Railway-Specific Vision Foundation Model and Multimodal Reasoning
+
+Objective: Extend the optimized visual detection system with railway-specific semantic understanding and anomaly explanation capabilities.
+
+- Investigate the complementary roles of Swin Transformer and DINO-family visual foundation models.
+- Treat Swin Transformer as the primary hierarchical feature extraction and detection backbone, while evaluating pretrained DINO representations as an auxiliary semantic or self-supervised feature source.
+- Avoid assuming that the two architectures must be directly fused. Compare feature fusion, feature distillation, and independent auxiliary inference as alternative designs.
+- Develop a lightweight railway-specific Vision-Language Model (VLM) for contextual interpretation of detected anomalies.
+- Design an asynchronous auxiliary inference path that identifies potential anomaly causes and generates response recommendations without delaying the primary hazardous-object detection pipeline.
+- Investigate model distillation, quantization, and KV-cache optimization for resource-constrained deployment.
+- Define clear interfaces between real-time detection, anomaly classification, and multimodal reasoning.
+- Evaluate the additional computational cost and operational value of the auxiliary VLM independently from the primary quantization contribution.
+
+Expected Contribution:
+A modular railway-specific visual reasoning extension that enhances anomaly interpretation without compromising the latency and reliability of the primary safety-critical inference pipeline.
+
+[Research Contribution and Novelty Requirements] <br/>
+The research must establish its academic novelty through the following three primary contributions:
+Novelty 1 — Safety-Aware Sensitivity Modeling:** A unified spatiotemporal quantization sensitivity model that incorporates railway geometry, environmental degradation, and Hessian-based feature sensitivity.<br/>
+Novelty 2 — Tail-Risk-Aware Dynamic Mixed-Precision Quantization:** A risk-constrained precision allocation algorithm that prioritizes worst-case hazardous-object detection reliability rather than average accuracy alone. <br/>
+Novelty 3 — Hardware-Aware Spatiotemporal Inference Optimization:** An integrated block-level scheduling and temporal differential quantization architecture that minimizes measured edge inference latency.
+
+The railway-specific DINO/VLM architecture must be treated as an auxiliary extension rather than an independent primary contribution unless sufficient experimental evidence establishes its own methodological novelty.
+
+For every claimed contribution:
+- Identify the closest existing research.
+- Explain the precise methodological difference.
+- Establish a mathematical or algorithmic formulation.
+- Provide an implementable architecture.
+- Design controlled comparative experiments.
+- Identify potential failure conditions and limitations.
+
+Do not claim novelty solely because multiple existing techniques have been combined. Novelty must arise from a demonstrable new formulation, optimization strategy, scheduling mechanism, or experimentally validated capability.
+
 [Core Requirements - Focus Topics] <br/>
 The analysis must focus on the following five interconnected research dimensions.
 
@@ -465,6 +572,57 @@ The analysis must focus on the following five interconnected research dimensions
 - Establish clear module interfaces and distinguish real-time object detection from auxiliary semantic reasoning.
 
 ---
+
+[Experimental Design & Validation]
+
+1. Baseline Configuration
+- Establish FP32 and FP16 Swin Transformer models as reference baselines.
+- Compare against uniform INT8/INT4 quantization and established static mixed-precision methods.
+- Include relevant PTQ and ViT quantization methods such as PTQ4ViT and RepQ-ViT where architecture compatibility permits.
+- Compare against token reduction and temporal redundancy methods where their functionality overlaps with the proposed architecture.
+- Ensure identical datasets, input resolutions, preprocessing configurations, and evaluation protocols across comparative experiments.
+
+2. Environmental Robustness Evaluation
+- Evaluate normal daytime, nighttime, heavy rain, heavy snow, tunnel entrance/exit, sudden illumination changes, and motion blur.
+- Separate real-world adverse-weather footage from synthetically degraded data.
+- Measure generalization performance under unseen environmental conditions.
+- Evaluate whether spatial precision allocation remains consistent with railway safety requirements.
+
+3. Quantitative Evaluation Metrics
+- Detection Performance: mAP@50, mAP@50:95, Precision, Recall.
+- Safety Performance: Worst-case Recall, lower-tail Recall, and CVaR of detection loss.
+- Quantization Performance: Quantization error, feature reconstruction error, and sensitivity variation.
+- Computational Performance: End-to-end latency, model-only latency, FPS, memory bandwidth, peak memory consumption, and energy consumption where measurable.
+- Hardware Performance: Kernel execution time, kernel launch overhead, memory alignment overhead, and precision switching costs.
+- Temporal Performance: Feature update ratio, keyframe refresh frequency, cumulative quantization error, and temporal detection consistency.
+
+4. Ablation Studies <br/>
+Conduct controlled experiments to isolate the contributions of:
+- Hessian-based sensitivity estimation.
+- Railway geometry-aware safety corridors.
+- Environmental degradation-aware sensitivity.
+- CVaR-based optimization.
+- Dynamic mixed-precision allocation.
+- Block-cyclic hardware scheduling.
+- Temporal differential quantization.
+- Adaptive keyframe refreshing.
+
+Evaluate both individual contributions and their combined effects.
+
+5. Statistical Reliability and Reproducibility
+- Perform repeated experiments using multiple random seeds where applicable.
+- Report mean, standard deviation, and confidence intervals.
+- Evaluate performance separately across environmental conditions and railway locations.
+- Investigate statistically significant performance differences.
+- Document all hardware configurations, model versions, dataset splits, quantization parameters, and benchmark procedures.
+- Clearly distinguish experimentally verified results from theoretical expectations and proposed targets.
+
+6. Final Validation
+- Validate the complete pipeline on the target edge accelerator.
+- Measure the complete inference pipeline, including preprocessing, feature extraction, scheduling, quantization, detection, and postprocessing.
+- Verify that the proposed optimization does not compromise hazardous-object recall in extreme environmental conditions.
+- Evaluate system stability under continuous video streaming and sudden environmental transitions.
+- Report whether all quantitative research objectives have been achieved, partially achieved, or remain unverified.
 
 [Experimental Validation & Evaluation Requirements] <br/>
 - Establish FP16 inference as the reference baseline and compare against uniform INT8/INT4 quantization, static mixed-precision quantization, and the proposed dynamic quantization framework.
