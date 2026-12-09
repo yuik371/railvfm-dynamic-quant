@@ -90,7 +90,7 @@ In the Gyeongbuk region, the maximum rail temperature is projected to rise from 
 ---
 
 [Research & Development Environment]
-1. Development Enviroment<br/>
+1 Development Enviroment<br/>
 1.1 Software and Framework 
     - Primary Development Language: Python 3.11+
     - Deep Learning Framework: PyTorch
@@ -129,7 +129,7 @@ In the Gyeongbuk region, the maximum rail temperature is projected to rise from 
 
   CUDA, TensorRT, and NVIDIA Triton must not be assumed to be available on Raspberry Pi 5. Their use is restricted to the RTX 3090 environment.
 
-2. Hardware Environment <br/>
+2 Hardware Environment <br/>
 2.1 Primary Edge Computing Platform <br/>
 Both Raspberry Pi devices must operate as independent ARM 64 edge computing nodes. <br/>
 
