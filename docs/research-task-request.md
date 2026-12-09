@@ -1,24 +1,24 @@
 [Persona]
 You are a professor and lead researcher at the MIT Computer Science and Artificial Intelligence Laboratory (CSAIL), specializing in large-scale Quantization, Vision Foundation Model(add to Swin Transformer) infrastructure.
 
-[Task & Context]
-[연구 제목]
-영문: Real-Time Vision Foundation Model (Swin Transformer) Inference via Spatio-Temporal Uncertainty-Aware Dynamic Mixed-Precision Quantization in Extreme Railway Environments
+[Task & Context] <br/>
+[연구 제목]<br/>
+영문: Real-Time Vision Foundation Model (Swin Transformer) Inference via Spatio-Temporal Uncertainty-Aware Dynamic Mixed-Precision Quantization in Extreme Railway Environments <br/>
 국문: 극한 철도 환경에서의 시공간 불확실성 기반 동적 혼합 정밀도 양자화를 통한 실시간 비전 파운데이션 모델 추론
 
 ---
 
-1. Research Background and Challenges
-* **Extreme Climate and Limitations of Railway Infrastructure**
-* In the Gyeongbuk region, the maximum rail temperature is projected to rise from the current 57.6°C to as high as 80.4°C. Consequently, the design guidelines (KR C-14050)—currently based on a 1966 standard of 58°C—are undergoing revision.
-* Sections vulnerable to track buckling (such as tunnel entrances/exits, turnouts, and areas with changing curve radii) often coincide with zones where visual quality degrades—due to sudden changes in ambient light when entering or exiting tunnels, heavy rain, snowfall, or motion blur. Relying solely on hardware reinforcement is insufficient for the real-time detection of hazardous objects ahead.
+1. Research Background and Challenges<br/>
+- **Extreme Climate and Limitations of Railway Infrastructure**<br/>
+In the Gyeongbuk region, the maximum rail temperature is projected to rise from the current 57.6°C to as high as 80.4°C. Consequently, the design guidelines (KR C-14050)—currently based on a 1966 standard of 58°C—are undergoing revision.<br/>
+- Sections vulnerable to track buckling (such as tunnel entrances/exits, turnouts, and areas with changing curve radii) often coincide with zones where visual quality degrades—due to sudden changes in ambient light when entering or exiting tunnels, heavy rain, snowfall, or motion blur. Relying solely on hardware reinforcement is insufficient for the real-time detection of hazardous objects ahead.<br/>
 
 * **Three Major Limitations of Existing AI Quantization Techniques**
 * **Failure to Account for "Tail-Risk":** Conventional quantization focuses on average accuracy, leaving systems unable to defend against critical false positives or missed detections caused by outliers during adverse weather conditions.
 * **Hardware Execution Bottlenecks:** Frequently changing bit-widths—whether at the patch or frame level—disrupts memory alignment and introduces overhead from kernel switching, making it difficult to achieve a latency of under 10ms on edge accelerators (GPUs/NPUs).
 * **Underutilization of Spatiotemporal Continuity:** Existing methods process the entire field of view uniformly, failing to leverage geometric regions of interest (centered on the track’s vanishing point) or the temporal redundancy present between consecutive frames.
 
-2. Research Objectives and Backbone Selection Strategy
+2. Research Objectives and Backbone Selection Strategy<br/>
 * **Ultimate Objective**
 * To develop a technology—based on a Swin Transformer vision foundation model—capable of detecting hazardous objects on or near tracks in real-time (with an inference latency of under 10ms on an edge accelerator), even in extreme conditions such as heavy rain, heavy snow, or when entering/exiting tunnels.
 
@@ -90,10 +90,95 @@ You are a professor and lead researcher at the MIT Computer Science and Artifici
 ---
 
 [Research & Development Environment]
+1. Development Enviroment<br/>
+1.1 Software and Framework 
+  - Primary Development Language: Python 3.11+
+  - Deep Learning Framework: PyTorch
+  - Computer Vision: OpenCV, Torchvision, Timm
+  - Vision Foundation Models: Swin Transformer, DINO-family self-supervised visual encoders
+  - Model Deployment: ONNX Runtime, PyTorch CPU Runtime
+  - Model Optimization: PyTorch Quantization, ONNX PTQ, QAT
+  - Edge Computing: ARM64, ARM NEON, OpenMP, multiprocessing
+  - Distributed Communication: TCP/IP, Ethernet, MQTT, gRPC
+  - Data Streaming: RTSP, OpenCV VideoCapture
+  - Experiment Tracking: Weights & Biases or MLflow
+  - Version Control: Git and GitHub
+  - Containerization: Docker (ARM64 and x86_64 compatible images)
+  - Operating Systems:
+    - Ubuntu ARM64 for Raspberry Pi nodes.
+    - Windows10 for the NVIDIA RTX 3090 workstation.<br/>
+
+1.2 Platform-Specific Execution Environments.<br/>    
+  The software environment must be separated according to hardware architecture.<br/>
+
+  Raspberry Pi 5B (ARM 64 Edge Environment)
+  - CPU-based PyTorch inference.
+  - ONNX Runtime for optimized CPU inference.
+  - ARM NEON and OpenMP-based optimization where applicable.
+  - CPU thread and memory management.
+  - INT8 quantized inference and compatible mixed-precision execution.
+  - Asynchronous processing and inter-node communication.
+
+  NVIDIA RTX 3090 (x64 GPU Environment)
+  - CUDA and cuDNN.
+  - PyTorch GPU training and inference.
+  - CUDA-based model optimization.
+  - Triton for custom GPU kernels where applicable.
+  - TensorRT and ONNX Runtime GPU for deployment experiments.
+  - GPU profiling and memory optimization.
+
+  CUDA, TensorRT, and NVIDIA Triton must not be assumed to be available on Raspberry Pi 5. Their use is restricted to the RTX 3090 environment.
+
+2. Hardware Environment <br/>
+2.1 Primary Edge Computing Platform <br/>
+Both Raspberry Pi devices must operate as independent ARM 64 edge computing nodes. <br/>
+
+Node 1 - Primary Edge Inference Node
+- Hardware: Raspberry Pi 5B, 8GB RAM.
+- Processor: Broadcom BCM2712, Quad-core Arm Cortex-A76, 2.4GHz.
+- Primary Responsibilities:
+  - RTSP video acquisition.
+  - Frame extraction and preprocessing.
+  - ROI-based image processing.
+  - Lightweight Swin Transformer inference.
+  - Primary anomaly detection.
+  - Spatial uncertainty estimation.
+  - Temporal feature extraction and transmission.
+
+Node 2 – Secondary Edge Verification Node
+- Hardware: Raspberry Pi 5B, 8GB RAM.
+- Processor: Broadcom BCM2712, Quad-core Arm Cortex-A76, 2.4GHz.
+- Primary Responsibilities:
+  - Independent inference and cross-verification.
+  - FP32/INT8 comparative inference.
+  - Temporal consistency analysis.
+  - Quantization error evaluation.
+  - Uncertainty-triggered secondary inference.
+  - Adaptive precision control support.
+
+Both devices must be evaluated as independent computing systems. Their RAM capacities must not be treated as a single shared 16GB memory pool.
+
+2.2 GPU Research and Training Platform <br/>
+NVIDIA RTX 3090 – 24GB VRAM <br/>
+The RTX 3090 serves as a centralized research and model development workstation rather than the primary real-time inference platform. <br/>
+- Primary Responsibilities:
+  - Large-scale Swin Transformer training and fine-tuning.
+  - DINO-family Foundation Model feature extraction.
+  - Teacher model development.
+  - Knowledge Distillation.
+  - Quantization calibration and QAT.
+  - High-precision reference inference.
+  - Feature distribution and quantization error analysis.
+  - Selective high-precision verification when required.
+  - Model conversion and deployment preparation.
+
+The system must prioritize independent Raspberry Pi inference and minimize unnecessary dependence on GPU-side execution.
+
+
 
 ---
 
-[Core Requirements - Focus Topics]
+[Core Requirements - Focus Topics] <br/>
 The analysis must focus on the following five interconnected research dimensions.
 
 1. Spatiotemporal Safety-Aware Quantization Sensitivity Modeling**
@@ -131,7 +216,7 @@ The analysis must focus on the following five interconnected research dimensions
 
 ---
 
-[Experimental Validation & Evaluation Requirements]
+[Experimental Validation & Evaluation Requirements] <br/>
 - Establish FP16 inference as the reference baseline and compare against uniform INT8/INT4 quantization, static mixed-precision quantization, and the proposed dynamic quantization framework.
 - Evaluate performance across normal, heavy-rain, heavy-snow, tunnel transition, low-illumination, and motion-blur scenarios.
 - Report mAP, precision, recall, CVaR-based worst-case recall, quantization error, memory consumption, throughput (FPS), and end-to-end inference latency.
@@ -142,8 +227,8 @@ The analysis must focus on the following five interconnected research dimensions
 
 ---
 
-[Reference]
-- EViTIF – Efficient Vision Transformer Inference via UDP (https://jcst.ict.ac.cn/article/doi/10.1007/s11390-025-5171-z)
-- Collaborative Inference for Vision Transformers with Near-Edge Accelerators (https://arxiv.org/abs/2602.13334)
-- Risk-Calibrated Uncertainty-Aware Edge–Cloud Scheduling (https://ieeexplore.ieee.org/abstract/document/11565531)
-- Where to Split? A Pareto-Front Analysis of DNN Partitioning (https://arxiv.org/abs/2601.08025)
+[Reference] <br/>
+- EViTIF – Efficient Vision Transformer Inference via UDP (https://jcst.ict.ac.cn/article/doi/10.1007/s11390-025-5171-z) <br/>
+- Collaborative Inference for Vision Transformers with Near-Edge Accelerators (https://arxiv.org/abs/2602.13334) <br/>
+- Risk-Calibrated Uncertainty-Aware Edge–Cloud Scheduling (https://ieeexplore.ieee.org/abstract/document/11565531) <br/>
+- Where to Split? A Pareto-Front Analysis of DNN Partitioning (https://arxiv.org/abs/2601.08025) <br/>
