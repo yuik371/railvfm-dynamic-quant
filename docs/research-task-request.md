@@ -108,7 +108,7 @@ In the Gyeongbuk region, the maximum rail temperature is projected to rise from 
     - Ubuntu ARM64 for Raspberry Pi nodes.
     - Windows10 for the NVIDIA RTX 3090 workstation.<br/>
 
-1.2 Platform-Specific Execution Environments.<br/>    
+1.2 Platform-Specific Execution Environments.
   The software environment must be separated according to hardware architecture.<br/>
 
   Raspberry Pi 5B (ARM 64 Edge Environment)
