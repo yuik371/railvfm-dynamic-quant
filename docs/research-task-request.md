@@ -174,7 +174,101 @@ The RTX 3090 serves as a centralized research and model development workstation 
 
 The system must prioritize independent Raspberry Pi inference and minimize unnecessary dependence on GPU-side execution.
 
+2.3 Networking and Storage Infrastructure
+- Ethernet: Gigabit Ethernet connection between both Raspberry Pi nodes and the RTX 3090 workstation.
+- Network Communication: TCP/IP, MQTT, and gRPC.
+- Storage: NVMe SSD or equivalent high-speed storage for datasets, checkpoints, and inference logs.
+- Cooling: Active cooling for both Raspberry Pi devices and adequate GPU workstation cooling.
+- Power: Stable power supplies for continuous inference experiments.
 
+Network bandwidth, packet loss, communication latency, and data transmission overhead must be measured during distributed inference experiments.
+
+3 Model Architecture and Quantization Enviroment <br/>
+3.1 Primary Model Architecture
+- Primary Backbone: Pretrained Swin Transformer.
+- Auxiliary Foundation Model: DINO-family self-supervised visual encoders.
+- Teacher Model: High-capacity Swin Transformer and/or DINO-based model.
+- Student Model: Hardware-optimized lightweight Swin Transformer.
+- Temporal Modeling: Temporal feature aggregation and consistency estimation.
+- Uncertainty Modeling: Spatial, temporal, and environmental uncertainty estimation.
+
+Model complexity must be adapted to the memory and computational limitations of Raspberry Pi 5.
+
+Knowledge Distillation, model pruning, feature alignment, and selective feature extraction should be investigated where necessary.
+
+3.2 Dynamic Mixed-Precision Quantization <br/>
+Baseline Precision:
+- FP32 as the numerical reference.
+- FP16 and BF16 for GPU-side comparative experiments where supported.
+- INT8 as the primary Edge quantization target. <br/>
+Candidate Bit-widths: 2-bit, 4-bit, 8-bit, 16-bit <br/>
+Quantization Methods: 
+- Post-Training Quantization (PTQ).
+- Quantization-Aware Training (QAT).
+- Uniform Quantization.
+- Non-uniform Quantization where applicable.
+- Per-Tensor Quantization.
+- Per-Channel Quantization.
+- Layer-wise Quantization.
+- Mixed-Precision Quantization.
+
+Dynamic Precision Control:
+- Investigate adaptive precision assignment based on:
+- Spatial uncertainty.
+- Temporal uncertainty.
+- Environmental degradation.
+- Prediction disagreement.
+- Computational resource availability.
+- Inference latency constraints.
+
+The precision controller should investigate dynamic allocation of numerical precision across Swin Transformer stages or model execution paths. <br/>
+
+The implementation must distinguish between:
+- Offline mixed-precision model generation.
+- Runtime precision selection.
+- Layer-wise precision switching.
+- Hardware-compatible quantized execution.
+Do not assume that arbitrary runtime precision switching is natively supported by ARM CPU kernels. Measure model switching, conversion, and execution overhead separately.
+
+3.3 Hardware-Aware Quantization Constraints
+- INT8: Primary target for practical Raspberry Pi CPU optimization.
+- INT4: Investigate packed-weight execution and compatible software implementations.
+- INT2: Treat primarily as an algorithmic quantization experiment unless efficient hardware execution is verified.
+- FP16/BF16: Use for GPU-side experiments and evaluate ARM CPU compatibility independently.
+- Compare numerical accuracy, memory reduction, execution latency, and dequantization overhead.
+
+Theoretical low-bit compression must not be interpreted as actual hardware acceleration without experimental verification.
+
+4 Dual Edge Computing and Cross-Verification Environment <br/>
+4.1 Distributed Edge Execution
+
+The two Raspberry Pi nodes must support two execution strategies.
+
+Strategy A – Data Parallelism
+- Distribute independent CCTV streams or frame workloads between both nodes.
+- Increase aggregate processing throughput.
+- Maintain independent inference pipelines.
+- Evaluate workload balancing and node utilization.
+
+Strategy B – Uncertainty-Triggered Cross-Verification
+- Node 1 performs primary inference.
+- Node 2 performs secondary verification when required.
+- Compare prediction confidence, anomaly scores, and temporal consistency.
+- Trigger additional verification when uncertainty or prediction disagreement exceeds predefined thresholds.
+
+The two strategies may operate together through an adaptive scheduling mechanism.
+
+4.2 Cross-Verification Mechanism
+- Investigate independent prediction verification using:
+- INT8 versus FP32 reference inference.
+- Quantized versus non-quantized model outputs.
+- Different model configurations.
+- Spatial and temporal prediction consistency.
+- Prediction disagreement and uncertainty scores.
+
+Avoid assuming that identical models running on two devices provide statistically independent predictions.
+
+Evaluate correlated model errors and common-mode failures.
 
 ---
 
