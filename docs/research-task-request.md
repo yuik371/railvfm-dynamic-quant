@@ -270,38 +270,194 @@ Avoid assuming that identical models running on two devices provide statisticall
 
 Evaluate correlated model errors and common-mode failures.
 
+4.3 Resource-Aware Scheduling<br/>
+The scheduling mechanism should consider:
+- CPU utilization.
+- RAM consumption.
+- Current inference latency.
+- Network bandwidth.
+- Communication latency.
+- Node availability.
+- Prediction uncertainty.
+- Anomaly severity.
+
+The controller must balance detection reliability, computational cost, and real-time processing requirements.
+
+5 Dataset and Experimental Environment <br/>
+5.1 Dataset Sources <br/>
+Railway and Infrastructure Datasets
+- RailSem19.
+- Other accessible railway, railway infrastructure, and trackside datasets.
+- Additional real-world CCTV data collected under authorized conditions.
+
+Adverse-Weather Datasets
+- ACDC.
+- Supplementary adverse-weather datasets.
+- Synthetic degradation datasets.
+
+ACDC and other non-railway datasets should be used for pretraining, robustness evaluation, or domain adaptation where appropriate. Their results must not be presented as direct railway-domain validation.
+
+5.2 Environmental Conditions <br/>
+Evaluate model robustness under:
+- Heavy rain.
+- Heavy snow.
+- Low illumination.
+- Nighttime conditions.
+- Tunnel transitions.
+- Motion blur.
+- Sudden illumination changes.
+- Partial occlusion.
+- Reduced visibility.
+- Camera-specific image degradation.
+
+Synthetic data generation must be explicitly distinguished from real-world collected data.
+
+5.3 Reproducibility <br/>
+Every experiment must record:
+- Dataset versions and data splits.
+- Preprocessing configurations.
+- Model architecture and checkpoints.
+- Quantization configurations.
+- Random seeds.
+- Hardware specifications.
+- Software and library versions.
+- CPU thread configurations.
+- GPU utilization and VRAM consumption.
+- Network configurations.
+- Inference batch size and frame resolution.
+- Thermal and power conditions.
+
+6 Experimental Design and Performance Evaluation <br/>
+6.1 Experimental Configurations
+
+The following configurations must be evaluated independently.
+
+- E1: RTX 3090 FP32 reference inference.
+- E2: Raspberry Pi 5B Node 1 FP32 inference.
+- E3: Raspberry Pi 5B Node 1 INT8 inference.
+- E4: Dual Raspberry Pi Data Parallelism.
+- E5: Dual Raspberry Pi Cross-Verification.
+- E6: Dual Raspberry Pi Dynamic Mixed-Precision Inference.
+- E7: Dual Raspberry Pi with Spatio-Temporal Uncertainty-Aware Scheduling.
+- E8: Dual Raspberry Pi with selective RTX 3090 assistance.
+
+6.2 Required Evaluation Metrics
+
+Detection Performance: mAP, Precision, Recall, F1-score, AUROC, AUPRC
+
+Quantization Performance
+- Accuracy degradation.
+- Quantization error.
+- Feature representation similarity.
+- Model size reduction.
+- Memory consumption reduction.
+
+Inference Performance
+- Average latency.
+- P50, P95, and P99 latency.
+- FPS.
+- Throughput.
+- End-to-end processing latency.
+
+Uncertainty Evaluation
+- Expected Calibration Error (ECE).
+- Prediction disagreement.
+- Temporal consistency.
+- Uncertainty reliability.
+
+System Efficiency
+- CPU utilization.
+- RAM consumption.
+- GPU utilization.
+- VRAM consumption.
+- Network bandwidth.
+- Communication overhead.
+- Average power consumption.
+- Energy per processed frame.
+- Thermal stability.
+
+Reliability
+- Node failure handling.
+- Packet loss.
+- Network disconnection recovery.
+- Independent Edge operation.
+- Detection delay under adverse conditions.
+
+6.3 Ablation Studies
+
+Conduct controlled experiments by removing individual components:
+
+- Without spatial uncertainty estimation.
+- Without temporal uncertainty estimation.
+- Without dynamic mixed-precision quantization.
+- Without cross-verification.
+- Without resource-aware scheduling.
+- Without Knowledge Distillation.
+- Without RTX-assisted verification.
+- The contribution of each component must be evaluated independently.
+
+7 Implementation Constraints and Research Priorities <br/>
+7-1. Raspberry Pi 5B devices must remain the primary deployment and optimization targets.<br/>
+7-2. The RTX 3090 must primarily support offline training, calibration, high-precision reference evaluation, and selective verification. <br/>
+7-3. The Edge system must retain basic anomaly detection capabilities without a permanent connection to the RTX 3090 workstation. <br />
+7-4. Avoid transferring full-resolution frames or intermediate feature maps unnecessarily. Investigate ROI-based transmission, compression, and selective communication. <br/>
+7-5. Evaluate communication overhead before adopting distributed or split inference. <br />
+7-6. Do not assume that two Raspberry Pi devices automatically provide lower inference latency than one device. Measure parallelization overhead and aggregate throughput separately. <br/>
+7-7. Do not assume that lower numerical precision automatically improves execution speed on ARM CPUs. <br />
+7-8. Verify actual operator support, kernel execution paths, memory usage, and numerical precision on the target hardware. <br/>
+7-9. Distinguish between algorithmic quantization validation, CPU deployment validation, and GPU reference evaluation. <br/>
+7-10. Prioritize reproducible implementations and experimentally supported performance claims. <br/>
+7-11. Evaluate sustained operation under realistic railway CCTV conditions, including thermal throttling, network instability, and continuous video processing. <br/>
+7-12. The final research objective is to achieve reliable, resource-efficient, and real-time Vision Foundation Model inference on low-cost Edge computing hardware.<br/>
+
+8 Overall Research Architecture
+
+Primary Research Platform: Dual Raspberry Pi 5B (8GB × 2).
+
+Secondary Research Platform: NVIDIA RTX 3090 (24GB VRAM).
+
+Primary Research Objective: Real-Time Vision Foundation Model Inference through Spatio-Temporal Uncertainty-Aware Dynamic Mixed-Precision Quantization.
+
+Core Research Contributions:
+- Hardware-aware Swin Transformer optimization for resource-constrained ARM64 Edge devices.
+- Spatio-Temporal Uncertainty Estimation for adaptive inference control.
+- Dynamic Mixed-Precision Quantization under Edge hardware constraints.
+- Uncertainty-triggered cross-verification across heterogeneous Edge nodes.
+- Selective GPU-assisted inference while minimizing dependence on centralized computing resources.
+- The research must demonstrate measurable improvements in detection reliability, inference efficiency, and computational resource utilization compared with fixed-precision and conventional Edge inference baselines.
+
 ---
 
 [Core Requirements - Focus Topics] <br/>
 The analysis must focus on the following five interconnected research dimensions.
 
-1. Spatiotemporal Safety-Aware Quantization Sensitivity Modeling**
+1 Spatiotemporal Safety-Aware Quantization Sensitivity Modeling
 - Develop a unified mathematical framework that integrates Hessian-based quantization sensitivity, optical degradation characteristics, and railway geometry-aware safety corridors.
 - Investigate how spatial uncertainty (rain, snow, motion blur, illumination transitions) and temporal uncertainty (frame-to-frame feature variations) influence quantization errors in Swin Transformer.
 - Establish a safety-aware sensitivity metric that prioritizes critical railway regions, including track boundaries, the vanishing-point-centered track corridor, turnouts, and tunnel entrances/exits.
 - Formulate a mathematically interpretable safety budget ($\varepsilon$) to constrain quantization-induced detection performance degradation.
 
-2. Tail-Risk Optimization and Dynamic Mixed-Precision Bit Allocation**
+2 Tail-Risk Optimization and Dynamic Mixed-Precision Bit Allocation
 - Investigate the application of Conditional Value-at-Risk (CVaR) to optimize detection performance under extreme environmental conditions rather than relying exclusively on average mAP.
 - Design an input-adaptive bit-allocation mechanism that dynamically assigns precision levels (2, 4, 8, and 16 bits) according to spatial risk, temporal uncertainty, and layer-wise quantization sensitivity.
 - Analyze the feasibility and limitations of allocating 1–2 bits to non-critical background regions while maintaining sufficient precision in safety-critical regions.
 - Formulate a constrained optimization problem that balances quantization error, tail-risk, memory consumption, and inference latency.
 
-3. Hardware-Aware Block-Cyclic Mixed-Precision Architecture**
+3 Hardware-Aware Block-Cyclic Mixed-Precision Architecture
 - Investigate the relationship between bit-width allocation, memory alignment, cache locality, memory bandwidth, and kernel execution overhead on edge GPUs and NPUs.
 - Design a block-level precision scheduling mechanism compatible with Swin Transformer's W-MSA, SW-MSA, Patch Merging, and hierarchical feature stages.
 - Develop a block-cyclic scheduling strategy that minimizes frequent kernel switching and precision reconfiguration overhead.
 - Explore custom CUDA/Triton kernel implementations, bit-packing strategies, and hardware-specific execution paths.
 - Evaluate actual inference latency and throughput rather than relying solely on theoretical FLOPs or model compression ratios.
 
-4. Spatiotemporal Differential Quantization and Error-Bounded Feature Updates**
+4 Spatiotemporal Differential Quantization and Error-Bounded Feature Updates
 - Investigate temporal redundancy in consecutive video frames by analyzing feature-level differences between successive Swin Transformer representations.
 - Design a low-bit differential quantization mechanism that updates only significant latent feature changes instead of recomputing all representations.
 - Develop an adaptive keyframe refresh mechanism triggered by environmental transitions, sudden uncertainty increases, and accumulated quantization errors.
 - Establish cumulative error monitoring and refresh conditions to prevent temporal error propagation from compromising hazardous-object detection.
 - Analyze the trade-off between computational savings, temporal consistency, and detection reliability.
 
-5. Railway-Specific Vision Foundation Model and Multimodal Reasoning**
+5 Railway-Specific Vision Foundation Model and Multimodal Reasoning
 - Investigate the integration of self-supervised visual representations (DINO-family models) with Swin Transformer-based feature extraction.
 - Define complementary roles between the visual foundation model, task-specific detection backbone, and lightweight Vision-Language Model (VLM).
 - Develop an asynchronous multimodal reasoning architecture that identifies potential causes of railway anomalies and generates context-aware response recommendations without delaying the primary safety-critical detection pipeline.
